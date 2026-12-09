@@ -24,6 +24,7 @@
   "excludes": [
     "deesse-template.json",
     ".changeset/**",
+    "temp/**",
     ".claude/**",
     ".codex/**",
     ".github/ISSUE_TEMPLATE/**",
