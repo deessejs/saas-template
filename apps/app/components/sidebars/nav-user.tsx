@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -33,10 +34,7 @@ import {
 } from "@workspace/ui/components/sidebar"
 import {
 	ChevronsUpDownIcon,
-	SparklesIcon,
 	BadgeCheckIcon,
-	CreditCardIcon,
-	BellIcon,
 	LogOutIcon,
 } from "lucide-react"
 import { authClient } from "@/lib/auth-client"
@@ -142,24 +140,11 @@ export function NavUser() {
 							</DropdownMenuLabel>
 							<DropdownMenuSeparator />
 							<DropdownMenuGroup>
-								<DropdownMenuItem>
-									<SparklesIcon />
-									Upgrade to Pro
-								</DropdownMenuItem>
-							</DropdownMenuGroup>
-							<DropdownMenuSeparator />
-							<DropdownMenuGroup>
-								<DropdownMenuItem>
+								<DropdownMenuItem asChild>
+									<Link href="/settings/account">
 									<BadgeCheckIcon />
 									Account
-								</DropdownMenuItem>
-								<DropdownMenuItem>
-									<CreditCardIcon />
-									Billing
-								</DropdownMenuItem>
-								<DropdownMenuItem>
-									<BellIcon />
-									Notifications
+									</Link>
 								</DropdownMenuItem>
 							</DropdownMenuGroup>
 							<DropdownMenuSeparator />

@@ -12,7 +12,11 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
-	const [displayName, setDisplayName] = useState(name)
+	const { data: session, isPending } = authClient.useSession()
+	const currentName = session?.user.name ?? name
+	const currentEmail = session?.user.email ?? email
+	const [editedName, setEditedName] = useState<string | undefined>()
+	const displayName = editedName ?? currentName
 	const [submitting, setSubmitting] = useState(false)
 	const [saved, setSaved] = useState(false)
 
@@ -31,6 +35,7 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 			return
 		}
 
+		setEditedName(displayName.trim())
 		setSaved(true)
 		setTimeout(() => setSaved(false), 3000)
 	}
@@ -43,7 +48,7 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 					id="name"
 					name="name"
 					value={displayName}
-					onChange={(e) => setDisplayName(e.target.value)}
+					onChange={(e) => setEditedName(e.target.value)}
 					autoComplete="name"
 				/>
 			</div>
@@ -51,7 +56,7 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 			<div className="flex flex-col gap-2">
 				<label className="text-sm font-medium">Email</label>
 				<Input
-					value={email}
+					value={currentEmail}
 					disabled
 					autoComplete="email"
 					className="text-muted-foreground"
@@ -71,7 +76,10 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 			)}
 
 			<div className="flex justify-end">
-				<Button type="submit" disabled={submitting || displayName === name}>
+				<Button
+					type="submit"
+					disabled={isPending || submitting || displayName.trim() === currentName.trim()}
+				>
 					{submitting ? "Saving…" : saved ? "Saved" : "Save changes"}
 				</Button>
 			</div>

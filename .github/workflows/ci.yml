@@ -55,6 +55,10 @@ jobs:
       BETTER_AUTH_SECRET: ci-test-secret-which-is-long-enough-to-pass-the-32-char-validation
       DATABASE_URL: postgresql://test:test@localhost:5432/test
       NEXT_PUBLIC_APP_URL: https://ci.example.com
+      # Build-time values only. No email endpoint is called by the build.
+      MAIL_TRANSPORT: resend
+      RESEND_API_KEY: re_ci_placeholder_key
+      RESEND_FROM_EMAIL: ci@example.test
     steps:
       - uses: actions/checkout@v4
         with:

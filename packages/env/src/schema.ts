@@ -94,6 +94,24 @@ export const serverSchema = z.object({
         path: ["RESEND_API_KEY"],
       })
     }
+
+    if (data.MAIL_TRANSPORT !== "resend") {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "MAIL_TRANSPORT=resend is required in production so verification and password-reset emails are delivered",
+        path: ["MAIL_TRANSPORT"],
+      })
+    }
+
+    if (data.RESEND_FROM_EMAIL === "onboarding@resend.dev") {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Set RESEND_FROM_EMAIL to a sender address verified for your production email account",
+        path: ["RESEND_FROM_EMAIL"],
+      })
+    }
   })
 
 /**
