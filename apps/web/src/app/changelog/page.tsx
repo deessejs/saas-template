@@ -32,12 +32,12 @@ export default function ChangelogPage() {
           </h1>
           <p className="mt-2 text-pretty text-lg text-muted-foreground">
             Public release notes. Subscribe via{" "}
-            <a
+            <Link
               href="/changelog/feed.xml"
               className="underline underline-offset-4 hover:text-foreground"
             >
               RSS
-            </a>
+            </Link>
             .
           </p>
         </div>

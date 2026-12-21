@@ -32,12 +32,12 @@ export default function BlogPage() {
         </h1>
         <p className="mt-2 text-pretty text-lg text-muted-foreground">
           Articles and updates. Subscribe via{" "}
-          <a
+          <Link
             href="/blog/feed.xml"
             className="underline underline-offset-4 hover:text-foreground"
           >
             RSS
-          </a>
+          </Link>
           .
         </p>
       </header>
@@ -76,12 +76,12 @@ export default function BlogPage() {
           </p>
           <p className="mt-3 max-w-md text-pretty text-base text-muted-foreground">
             Subscribe to the{" "}
-            <a
+            <Link
               href="/blog/feed.xml"
               className="font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
             >
               RSS feed
-            </a>{" "}
+            </Link>{" "}
             to be notified when we publish.
           </p>
         </div>

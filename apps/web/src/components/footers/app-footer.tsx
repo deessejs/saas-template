@@ -2,9 +2,9 @@ import Link from "next/link"
 import { APP_NAME } from "@workspace/ui/lib/config"
 import { CookiePreferencesButton } from "@workspace/cookies"
 
-export function AppFooter() {
-  const year = new Date().getFullYear()
+const year = new Date().getFullYear()
 
+export function AppFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex h-14 items-center justify-between px-4">
