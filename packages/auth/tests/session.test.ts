@@ -123,6 +123,30 @@ describe("auth session", () => {
         // Cleanup
         await ctx.test.deleteUser(user.id)
       })
+
+      it("persists a profile update and reads it back through the session", async () => {
+        const ctx = await auth.$context
+        const user = ctx.test.createUser({
+          email: `profile-${Date.now()}@example.com`,
+          name: "Before update",
+        })
+        await ctx.test.saveUser(user)
+
+        try {
+          const headers = await ctx.test.getAuthHeaders({ userId: user.id })
+          const updated = await auth.api.updateUser({
+            headers,
+            body: { name: "After update" },
+          })
+          const current = await auth.api.getSession({ headers })
+
+          expect(updated.name).toBe("After update")
+          expect(current?.user.id).toBe(user.id)
+          expect(current?.user.name).toBe("After update")
+        } finally {
+          await ctx.test.deleteUser(user.id)
+        }
+      })
     })
   } else {
     describe("database operations (skipped - no database)", () => {

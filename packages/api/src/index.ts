@@ -8,7 +8,7 @@ import { RPCHandler } from "@orpc/server/fetch"
 import { db } from "@workspace/database"
 import { serverEnv } from "@workspace/env/server"
 import { appRouter } from "./router/index.js"
-import { API_BASE_PATH } from "./base-path.js"
+import { API_BASE_PATH, API_RPC_PATH } from "./base-path.js"
 
 // Body parser methods that consume the request body. The proxy below
 // redirects these to Hono's parsed getters so oRPC never sees a drained
@@ -109,7 +109,7 @@ api.use("/rpc/*", async (c, next) => {
   })
 
   const { matched, response } = await rpcHandler.handle(request, {
-    prefix: "/rpc",
+    prefix: API_RPC_PATH,
     context: {
       headers: c.req.raw.headers,
       user: c.get("user"),

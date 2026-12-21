@@ -20,10 +20,8 @@ This repository includes a pre-configured development environment for GitHub Cod
 
 ### First-Time Setup
 
-The dev container automatically:
-- Installs pnpm dependencies
-- Creates PostgreSQL user and database
-- Generates the auth schema
+The dev container automatically installs pnpm dependencies and creates the
+Better Auth tables in its preconfigured local PostgreSQL database.
 
 ### Environment Variables
 
@@ -43,6 +41,8 @@ Set your secrets in Codespaces:
 |---------|------|-----|
 | PostgreSQL | 5432 | `postgresql://codespace:codespace@localhost:5432/saas` |
 | App Dev | 3000 | https://localhost:3000 |
+| Marketing | 3001 | https://localhost:3001 |
+| Docs | 3002 | https://localhost:3002 |
 
 ### Running Commands
 
