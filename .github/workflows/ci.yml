@@ -61,7 +61,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     env:
-      NODE_ENV: test
+      NODE_ENV: production
       BETTER_AUTH_SECRET: ci-test-secret-which-is-long-enough-to-pass-the-32-char-validation
       DATABASE_URL: postgresql://test:test@localhost:5432/test
       BETTER_AUTH_URL: https://ci.example.com
@@ -93,7 +93,7 @@ jobs:
     name: Test (Unit)
     runs-on: ubuntu-latest
     env:
-      NODE_ENV: production
+      NODE_ENV: test
       BETTER_AUTH_SECRET: ci-test-secret-which-is-long-enough-to-pass-the-32-char-validation
       DATABASE_URL: postgresql://test:test@localhost:5432/test
       BETTER_AUTH_URL: https://ci.example.com
