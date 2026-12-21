@@ -5,7 +5,7 @@
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
-    "lint": "turbo lint",
+    "lint": "turbo lint -- --deny-warnings",
     "format": "turbo format",
     "format:check": "oxfmt --check \"apps/**/*.{ts,tsx,mdx}\" \"packages/**/*.{ts,tsx}\"",
     "typecheck": "turbo typecheck",

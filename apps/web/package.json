@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint",
     "format": "oxfmt --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "content-collections": "content-collections build"
