@@ -1,8 +1,8 @@
-import { defineCollection, defineConfig } from "@content-collections/core"
-import { compileMDX } from "@content-collections/mdx"
-import rehypeShiki from "@shikijs/rehype"
-import { z } from "zod"
-import readingTime from "reading-time"
+import { defineCollection, defineConfig } from "@content-collections/core";
+import { compileMDX } from "@content-collections/mdx";
+import rehypeShiki from "@shikijs/rehype";
+import { z } from "zod";
+import readingTime from "reading-time";
 
 const authors = defineCollection({
   name: "authors",
@@ -15,7 +15,7 @@ const authors = defineCollection({
     bio: z.string().optional(),
     content: z.string(),
   }),
-})
+});
 
 const posts = defineCollection({
   name: "posts",
@@ -25,7 +25,10 @@ const posts = defineCollection({
     title: z.string().min(1).max(120),
     description: z.string().min(1).max(280),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    updated: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
     tags: z.array(z.string()).default([]),
     author: z.string().min(1).optional(),
     authors: z.array(z.string().min(1)).default([]),
@@ -36,41 +39,36 @@ const posts = defineCollection({
   }),
   transform: async (post, context) => {
     if (post.draft && process.env.NODE_ENV === "production") {
-      return context.skip("document is a draft")
+      return context.skip("document is a draft");
     }
 
     if (post.scheduled && new Date(post.scheduled) > new Date()) {
-      return context.skip(`scheduled for ${post.scheduled}`)
+      return context.skip(`scheduled for ${post.scheduled}`);
     }
 
-    const handles = post.authors.length > 0
-      ? post.authors
-      : post.author
-        ? [post.author]
-        : []
+    const handles =
+      post.authors.length > 0 ? post.authors : post.author ? [post.author] : [];
     if (handles.length === 0) {
       throw new Error(
         `Post "${post.title}" has no author. Add \`author: <handle>\` or ` +
           `\`authors: [handle, ...]\` to its frontmatter.`,
-      )
+      );
     }
 
     const resolvedAuthors = handles.map((handle) => {
-      const author = context.documents(authors).find(
-        (a) => a.handle === handle,
-      )
+      const author = context
+        .documents(authors)
+        .find((a) => a.handle === handle);
       if (!author) {
         throw new Error(
           `Post "${post.title}" references unknown author "${handle}". ` +
             `Add content/authors/${handle}.md or fix the frontmatter.`,
-        )
+        );
       }
-      return author
-    })
+      return author;
+    });
 
-    const slug = post._meta.filePath
-      .replace(/^.*\//, "")
-      .replace(/\.mdx$/, "")
+    const slug = post._meta.filePath.replace(/^.*\//, "").replace(/\.mdx$/, "");
 
     const mdxCode = await compileMDX(context, post, {
       rehypePlugins: [
@@ -82,9 +80,9 @@ const posts = defineCollection({
           },
         ],
       ],
-    })
+    });
 
-    const stats = readingTime(post.content)
+    const stats = readingTime(post.content);
 
     return {
       ...post,
@@ -94,9 +92,9 @@ const posts = defineCollection({
       authors: resolvedAuthors,
       author: resolvedAuthors[0],
       mdxCode,
-    }
+    };
   },
-})
+});
 
 const releases = defineCollection({
   name: "releases",
@@ -126,7 +124,7 @@ const releases = defineCollection({
   transform: async (release, context) => {
     const slug = release._meta.filePath
       .replace(/^.*\//, "")
-      .replace(/\.mdx$/, "")
+      .replace(/\.mdx$/, "");
 
     const mdxCode = await compileMDX(context, release, {
       rehypePlugins: [
@@ -138,17 +136,17 @@ const releases = defineCollection({
           },
         ],
       ],
-    })
+    });
 
     return {
       ...release,
       slug,
       url: `/changelog/${slug}`,
       mdxCode,
-    }
+    };
   },
-})
+});
 
 export default defineConfig({
   content: [authors, posts, releases],
-})
+});

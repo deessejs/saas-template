@@ -1,7 +1,7 @@
-import Link from "next/link"
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import { AvatarNextImage } from "./avatar-image"
-import type { Author } from "@/lib/blog/types"
+import Link from "next/link";
+import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar";
+import { AvatarNextImage } from "./avatar-image";
+import type { Author } from "@/lib/blog/types";
 
 function SingleAuthorBlock({ author }: { author: Author }) {
   const fallback = author.name
@@ -10,13 +10,17 @@ function SingleAuthorBlock({ author }: { author: Author }) {
     .filter(Boolean)
     .slice(0, 2)
     .join("")
-    .toUpperCase()
+    .toUpperCase();
 
-  const authorUrl = `/blog/author/${encodeURIComponent(author.handle)}`
+  const authorUrl = `/blog/author/${encodeURIComponent(author.handle)}`;
 
   return (
     <div className="flex items-start gap-4">
-      <Link href={authorUrl} aria-label={`More from ${author.name}`} className="shrink-0">
+      <Link
+        href={authorUrl}
+        aria-label={`More from ${author.name}`}
+        className="shrink-0"
+      >
         <Avatar className="size-12 overflow-hidden rounded-full">
           {author.avatar ? (
             <AvatarNextImage src={author.avatar} alt={author.name} />
@@ -40,24 +44,20 @@ function SingleAuthorBlock({ author }: { author: Author }) {
         ) : null}
       </div>
     </div>
-  )
+  );
 }
 
 export function AuthorBio({
   authors,
   author,
 }: {
-  authors?: Author[]
-  author?: Author
+  authors?: Author[];
+  author?: Author;
 }) {
   const list: Author[] =
-    authors && authors.length > 0
-      ? authors
-      : author
-        ? [author]
-        : []
+    authors && authors.length > 0 ? authors : author ? [author] : [];
 
-  if (list.length === 0) return null
+  if (list.length === 0) return null;
 
   return (
     <aside className="mt-12 rounded-xl border border-border/40 bg-muted/20 p-6">
@@ -74,5 +74,5 @@ export function AuthorBio({
         </div>
       )}
     </aside>
-  )
+  );
 }

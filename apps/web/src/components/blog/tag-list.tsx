@@ -1,14 +1,14 @@
-import Link from "next/link"
-import { Badge } from "@workspace/ui/components/badge"
+import Link from "next/link";
+import { Badge } from "@workspace/ui/components/badge";
 
 export function TagList({
   tags,
   size = "md",
 }: {
-  tags: string[]
-  size?: "sm" | "md"
+  tags: string[];
+  size?: "sm" | "md";
 }) {
-  if (tags.length === 0) return null
+  if (tags.length === 0) return null;
   return (
     <ul className="flex flex-wrap items-center gap-1.5">
       {tags.map((tag) => (
@@ -24,5 +24,5 @@ export function TagList({
         </li>
       ))}
     </ul>
-  )
+  );
 }

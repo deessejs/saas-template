@@ -1,18 +1,21 @@
-import Link from "next/link"
-import { Calendar } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { cn } from "@workspace/ui/lib/utils"
-import type { Release, ReleaseCategory, ReleaseGroup } from "@/lib/blog/types"
-import { RELEASE_CATEGORY_LABELS } from "@/lib/blog/types"
+import Link from "next/link";
+import { Calendar } from "lucide-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { cn } from "@workspace/ui/lib/utils";
+import type { Release, ReleaseCategory, ReleaseGroup } from "@/lib/blog/types";
+import { RELEASE_CATEGORY_LABELS } from "@/lib/blog/types";
 
-const CATEGORY_VARIANT: Record<ReleaseCategory, "default" | "secondary" | "outline"> = {
+const CATEGORY_VARIANT: Record<
+  ReleaseCategory,
+  "default" | "secondary" | "outline"
+> = {
   added: "default",
   changed: "secondary",
   fixed: "secondary",
   deprecated: "outline",
   removed: "outline",
   security: "default",
-}
+};
 
 function ReleaseGroupCard({ release }: { release: Release }) {
   return (
@@ -22,11 +25,7 @@ function ReleaseGroupCard({ release }: { release: Release }) {
           v{release.version}
         </code>
         {release.categories.map((cat) => (
-          <Badge
-            key={cat}
-            variant={CATEGORY_VARIANT[cat]}
-            className="text-xs"
-          >
+          <Badge key={cat} variant={CATEGORY_VARIANT[cat]} className="text-xs">
             {RELEASE_CATEGORY_LABELS[cat]}
           </Badge>
         ))}
@@ -49,15 +48,15 @@ function ReleaseGroupCard({ release }: { release: Release }) {
         <time dateTime={release.date}>{release.date}</time>
       </div>
     </article>
-  )
+  );
 }
 
 export function ReleaseGroupView({
   group,
   isFirst = false,
 }: {
-  group: ReleaseGroup
-  isFirst?: boolean
+  group: ReleaseGroup;
+  isFirst?: boolean;
 }) {
   return (
     <section
@@ -72,7 +71,8 @@ export function ReleaseGroupView({
             v{group.label}.x
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {group.releases.length} release{group.releases.length === 1 ? "" : "s"}
+            {group.releases.length} release
+            {group.releases.length === 1 ? "" : "s"}
           </span>
         </div>
       </header>
@@ -82,5 +82,5 @@ export function ReleaseGroupView({
         ))}
       </div>
     </section>
-  )
+  );
 }

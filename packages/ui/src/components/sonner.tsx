@@ -1,11 +1,17 @@
-"use client"
+"use client";
 
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { useTheme } from "next-themes";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  TriangleAlertIcon,
+  OctagonXIcon,
+  Loader2Icon,
+} from "lucide-react";
 
 function ToasterComponent({ ...props }: Omit<ToasterProps, "theme">) {
-  const { theme = "system" } = useTheme()
+  const { theme = "system" } = useTheme();
 
   return (
     <Sonner
@@ -33,7 +39,7 @@ function ToasterComponent({ ...props }: Omit<ToasterProps, "theme">) {
       }}
       {...props}
     />
-  )
+  );
 }
 
-export { ToasterComponent as Toaster }
+export { ToasterComponent as Toaster };

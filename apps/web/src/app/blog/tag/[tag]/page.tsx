@@ -1,36 +1,36 @@
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { PostCard } from "@/components/blog/post-card"
-import { getAllTags } from "@/lib/blog/types"
-import { getPostsByTag } from "@/lib/blog/posts"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { PostCard } from "@/components/blog/post-card";
+import { getAllTags } from "@/lib/blog/types";
+import { getPostsByTag } from "@/lib/blog/posts";
 
-type Params = { tag: string }
+type Params = { tag: string };
 
 export function generateStaticParams(): Array<Params> {
-  return getAllTags().map((tag) => ({ tag: encodeURIComponent(tag) }))
+  return getAllTags().map((tag) => ({ tag: encodeURIComponent(tag) }));
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<Params> },
-): Promise<Metadata> {
-  const { tag } = await params
-  const decoded = decodeURIComponent(tag)
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { tag } = await params;
+  const decoded = decodeURIComponent(tag);
   return {
     title: `Posts tagged "${decoded}"`,
     description: `Articles tagged ${decoded}.`,
-  }
+  };
 }
 
-export default async function TagPage(
-  { params }: { params: Promise<Params> },
-) {
-  const { tag } = await params
-  const decoded = decodeURIComponent(tag)
-  const posts = getPostsByTag(decoded)
+export default async function TagPage({ params }: { params: Promise<Params> }) {
+  const { tag } = await params;
+  const decoded = decodeURIComponent(tag);
+  const posts = getPostsByTag(decoded);
 
-  if (posts.length === 0) notFound()
+  if (posts.length === 0) notFound();
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -64,5 +64,5 @@ export default async function TagPage(
         ))}
       </div>
     </section>
-  )
+  );
 }

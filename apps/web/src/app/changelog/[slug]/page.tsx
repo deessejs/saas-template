@@ -1,31 +1,33 @@
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Separator } from "@workspace/ui/components/separator"
-import { allReleases } from "content-collections"
-import { PostCard } from "@/components/blog/post-card"
-import { Prose } from "@/components/blog/prose"
-import { ReleaseMeta } from "@/components/blog/release-meta"
-import { MdxRenderer } from "@/components/blog/mdx-renderer"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Separator } from "@workspace/ui/components/separator";
+import { allReleases } from "content-collections";
+import { PostCard } from "@/components/blog/post-card";
+import { Prose } from "@/components/blog/prose";
+import { ReleaseMeta } from "@/components/blog/release-meta";
+import { MdxRenderer } from "@/components/blog/mdx-renderer";
 import {
   getAdjacentReleases,
   getRelatedBlogPosts,
   getReleaseBySlug,
-} from "@/lib/blog/releases"
+} from "@/lib/blog/releases";
 
-type Params = { slug: string }
+type Params = { slug: string };
 
 export function generateStaticParams(): Array<Params> {
-  return allReleases.map((release) => ({ slug: release.slug }))
+  return allReleases.map((release) => ({ slug: release.slug }));
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<Params> },
-): Promise<Metadata> {
-  const { slug } = await params
-  const release = getReleaseBySlug(slug)
-  if (!release) return {}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const release = getReleaseBySlug(slug);
+  if (!release) return {};
   return {
     title: `${release.version} — ${release.title}`,
     description: release.description,
@@ -37,18 +39,20 @@ export async function generateMetadata(
       publishedTime: release.date,
       url: release.url,
     },
-  }
+  };
 }
 
-export default async function ReleasePage(
-  { params }: { params: Promise<Params> },
-) {
-  const { slug } = await params
-  const release = getReleaseBySlug(slug)
-  if (!release) notFound()
+export default async function ReleasePage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { slug } = await params;
+  const release = getReleaseBySlug(slug);
+  if (!release) notFound();
 
-  const relatedPosts = getRelatedBlogPosts(release)
-  const { prev, next } = getAdjacentReleases(slug)
+  const relatedPosts = getRelatedBlogPosts(release);
+  const { prev, next } = getAdjacentReleases(slug);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -79,7 +83,10 @@ export default async function ReleasePage(
       {(prev || next) && (
         <>
           <Separator className="my-12" />
-          <nav className="grid gap-4 sm:grid-cols-2" aria-label="Release navigation">
+          <nav
+            className="grid gap-4 sm:grid-cols-2"
+            aria-label="Release navigation"
+          >
             {prev ? (
               <Link
                 href={prev.url}
@@ -129,5 +136,5 @@ export default async function ReleasePage(
         </section>
       )}
     </article>
-  )
+  );
 }

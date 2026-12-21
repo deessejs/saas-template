@@ -1,4 +1,4 @@
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Skeleton } from "@workspace/ui/components/skeleton";
 
 export default function ChangelogLoading() {
   return (
@@ -44,5 +44,5 @@ export default function ChangelogLoading() {
         ))}
       </div>
     </section>
-  )
+  );
 }

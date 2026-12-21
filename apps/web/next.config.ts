@@ -1,5 +1,5 @@
-import type { NextConfig } from "next"
-import { withContentCollections } from "@content-collections/next"
+import type { NextConfig } from "next";
+import { withContentCollections } from "@content-collections/next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/ui"],
@@ -13,6 +13,6 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
     ],
   },
-}
+};
 
-export default withContentCollections(nextConfig)
+export default withContentCollections(nextConfig);

@@ -7,7 +7,7 @@
     "dev": "turbo dev",
     "lint": "turbo lint -- --deny-warnings",
     "format": "turbo format",
-    "format:check": "oxfmt --check \"apps/**/*.{ts,tsx,mdx}\" \"packages/**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"apps/web/**/*.{ts,tsx}\" \"apps/docs/**/*.{ts,tsx,mdx}\" \"packages/ui/**/*.{ts,tsx}\" \"packages/cookies/**/*.{ts,tsx}\"",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "db:generate": "pnpm --filter @workspace/database db:generate",

@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useCookieConsentStore } from "../store/cookie-consent"
+import { useCookieConsentStore } from "../store/cookie-consent";
 
 export function CookiePreferencesButton() {
-  const openPreferences = useCookieConsentStore((s) => s.openPreferences)
+  const openPreferences = useCookieConsentStore((s) => s.openPreferences);
 
   return (
     <button
@@ -13,5 +13,5 @@ export function CookiePreferencesButton() {
     >
       Cookie Preferences
     </button>
-  )
+  );
 }

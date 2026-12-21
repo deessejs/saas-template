@@ -1,13 +1,22 @@
-"use client"
+"use client";
 
-import { useEffect } from "react"
-import Link from "next/link"
-import { Cookie, Settings, X } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Separator } from "@workspace/ui/components/separator"
-import { Switch } from "@workspace/ui/components/switch"
-import { useCookieConsentStore, rehydrateCookieConsent } from "../store/cookie-consent"
+import { useEffect } from "react";
+import Link from "next/link";
+import { Cookie, Settings, X } from "lucide-react";
+import { Button } from "@workspace/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import { Separator } from "@workspace/ui/components/separator";
+import { Switch } from "@workspace/ui/components/switch";
+import {
+  useCookieConsentStore,
+  rehydrateCookieConsent,
+} from "../store/cookie-consent";
 
 export function CookieConsent() {
   const {
@@ -19,15 +28,15 @@ export function CookieConsent() {
     setCategory,
     preferencesOpen,
     setPreferencesOpen,
-  } = useCookieConsentStore()
+  } = useCookieConsentStore();
 
   // Rehydrate from localStorage on mount — prevents SSR/CSR mismatch
   useEffect(() => {
-    rehydrateCookieConsent()
-  }, [])
+    rehydrateCookieConsent();
+  }, []);
 
   // Don't render until hydrated
-  if (!hasHydrated) return null
+  if (!hasHydrated) return null;
 
   // Preferences modal — can be opened from the footer even after initial decision
   if (preferencesOpen) {
@@ -54,8 +63,12 @@ export function CookieConsent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <CardDescription>
-              Manage your cookie preferences. Strictly necessary cookies cannot be disabled.{" "}
-              <Link href="/cookies" className="underline underline-offset-2 hover:text-foreground">
+              Manage your cookie preferences. Strictly necessary cookies cannot
+              be disabled.{" "}
+              <Link
+                href="/cookies"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
                 Learn more
               </Link>
             </CardDescription>
@@ -82,7 +95,9 @@ export function CookieConsent() {
                 </div>
                 <Switch
                   checked={consent.analytics}
-                  onCheckedChange={(checked) => setCategory("analytics", checked)}
+                  onCheckedChange={(checked) =>
+                    setCategory("analytics", checked)
+                  }
                 />
               </div>
 
@@ -97,13 +112,20 @@ export function CookieConsent() {
                 </div>
                 <Switch
                   checked={consent.marketing}
-                  onCheckedChange={(checked) => setCategory("marketing", checked)}
+                  onCheckedChange={(checked) =>
+                    setCategory("marketing", checked)
+                  }
                 />
               </div>
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={declineAll} className="flex-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={declineAll}
+                className="flex-1"
+              >
                 Decline All
               </Button>
               <Button size="sm" onClick={acceptAll} className="flex-1">
@@ -113,7 +135,7 @@ export function CookieConsent() {
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
   // Banner — only shown on first visit (hasDecided is false)
@@ -127,14 +149,23 @@ export function CookieConsent() {
               <CardTitle className="text-lg">We use cookies</CardTitle>
             </div>
             <CardDescription>
-              We use cookies to enhance your browsing experience and analyze our traffic.{" "}
-              <Link href="/cookies" className="underline underline-offset-2 hover:text-foreground">
+              We use cookies to enhance your browsing experience and analyze our
+              traffic.{" "}
+              <Link
+                href="/cookies"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
                 Learn more
               </Link>
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" size="sm" onClick={declineAll} className="flex-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={declineAll}
+              className="flex-1"
+            >
               Decline
             </Button>
             <Button
@@ -151,8 +182,8 @@ export function CookieConsent() {
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
-  return null
+  return null;
 }

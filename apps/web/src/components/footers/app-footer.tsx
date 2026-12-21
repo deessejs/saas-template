@@ -1,8 +1,8 @@
-import Link from "next/link"
-import { APP_NAME } from "@workspace/ui/lib/config"
-import { CookiePreferencesButton } from "@workspace/cookies"
+import Link from "next/link";
+import { APP_NAME } from "@workspace/ui/lib/config";
+import { CookiePreferencesButton } from "@workspace/cookies";
 
-const year = new Date().getFullYear()
+const year = new Date().getFullYear();
 
 export function AppFooter() {
   return (
@@ -41,5 +41,5 @@ export function AppFooter() {
         </nav>
       </div>
     </footer>
-  )
+  );
 }

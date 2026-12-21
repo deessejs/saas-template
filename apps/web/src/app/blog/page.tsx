@@ -1,11 +1,11 @@
-import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
-import { Badge } from "@workspace/ui/components/badge"
-import { PostCard } from "@/components/blog/post-card"
-import { SearchDialog } from "@/components/blog/search-dialog"
-import { getAllPosts } from "@/lib/blog/posts"
-import { getAllTags } from "@/lib/blog/types"
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Badge } from "@workspace/ui/components/badge";
+import { PostCard } from "@/components/blog/post-card";
+import { SearchDialog } from "@/components/blog/search-dialog";
+import { getAllPosts } from "@/lib/blog/posts";
+import { getAllTags } from "@/lib/blog/types";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -16,13 +16,13 @@ export const metadata: Metadata = {
       "application/rss+xml": "/blog/feed.xml",
     },
   },
-}
+};
 
 export default function BlogPage() {
-  const posts = getAllPosts()
-  const tags = getAllTags()
-  const featured = posts[0]
-  const rest = posts.slice(1)
+  const posts = getAllPosts();
+  const tags = getAllTags();
+  const featured = posts[0];
+  const rest = posts.slice(1);
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -52,10 +52,7 @@ export default function BlogPage() {
               Topics
             </span>
             {tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/blog/tag/${encodeURIComponent(tag)}`}
-              >
+              <Link key={tag} href={`/blog/tag/${encodeURIComponent(tag)}`}>
                 <Badge
                   variant="outline"
                   className="cursor-pointer transition-colors hover:bg-foreground hover:text-background"
@@ -128,8 +125,7 @@ export default function BlogPage() {
                     {featured.description}
                   </p>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    by{" "}
-                    {featured.authors[0]?.name ?? featured.author?.name}
+                    by {featured.authors[0]?.name ?? featured.author?.name}
                   </p>
                 </div>
               </Link>
@@ -146,5 +142,5 @@ export default function BlogPage() {
         </>
       )}
     </section>
-  )
+  );
 }

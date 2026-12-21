@@ -1,4 +1,4 @@
-import type { Post, Release } from "./types"
+import type { Post, Release } from "./types";
 
 function escapeXml(s: string): string {
   return s
@@ -6,20 +6,22 @@ function escapeXml(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;")
+    .replace(/'/g, "&apos;");
 }
 
 function rfc822(date: string): string {
-  return new Date(date + "T00:00:00Z").toUTCString()
+  return new Date(date + "T00:00:00Z").toUTCString();
 }
 
-function buildItems(items: Array<{
-  title: string
-  link: string
-  description: string
-  pubDate: string
-  guid: string
-}>): string {
+function buildItems(
+  items: Array<{
+    title: string;
+    link: string;
+    description: string;
+    pubDate: string;
+    guid: string;
+  }>,
+): string {
   return items
     .map(
       (item) => `    <item>
@@ -30,7 +32,7 @@ function buildItems(items: Array<{
       <description>${escapeXml(item.description)}</description>
     </item>`,
     )
-    .join("\n")
+    .join("\n");
 }
 
 function wrapChannel(
@@ -48,7 +50,7 @@ function wrapChannel(
     <language>en</language>
 ${items}
   </channel>
-</rss>`
+</rss>`;
 }
 
 export function buildBlogFeed(posts: Post[], siteOrigin: string): string {
@@ -58,13 +60,13 @@ export function buildBlogFeed(posts: Post[], siteOrigin: string): string {
     description: post.description,
     pubDate: rfc822(post.date),
     guid: `${siteOrigin}${post.url}`,
-  }))
+  }));
   return wrapChannel(
     "Blog",
     "Articles and updates.",
     `${siteOrigin}/blog`,
     buildItems(items),
-  )
+  );
 }
 
 export function buildChangelogFeed(
@@ -77,11 +79,11 @@ export function buildChangelogFeed(
     description: release.description,
     pubDate: rfc822(release.date),
     guid: `${siteOrigin}${release.url}`,
-  }))
+  }));
   return wrapChannel(
     "Changelog",
     "Public release notes.",
     `${siteOrigin}/changelog`,
     buildItems(items),
-  )
+  );
 }

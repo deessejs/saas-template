@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useEffect } from "react"
-import Link from "next/link"
-import { Button } from "@workspace/ui/components/button"
+import { useEffect } from "react";
+import Link from "next/link";
+import { Button } from "@workspace/ui/components/button";
 
 export default function ErrorPage({
   error,
   reset,
 }: {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: Error & { digest?: string };
+  reset: () => void;
 }) {
   useEffect(() => {
     // Log to your error reporting service
-    console.error(error)
-  }, [error])
+    console.error(error);
+  }, [error]);
 
   return (
     <section className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 text-center">
@@ -33,5 +33,5 @@ export default function ErrorPage({
         <Button onClick={reset}>Try again</Button>
       </div>
     </section>
-  )
+  );
 }
