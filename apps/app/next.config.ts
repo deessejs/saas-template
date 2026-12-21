@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
+import { vercelPreviewAppUrl } from "@workspace/env/schema";
+
+const previewAppUrl = vercelPreviewAppUrl(process.env);
 
 const nextConfig: NextConfig = {
+  ...(process.env.NEXT_PUBLIC_APP_URL !== undefined || !previewAppUrl
+    ? {}
+    : { env: { NEXT_PUBLIC_APP_URL: previewAppUrl } }),
   transpilePackages: ["@workspace/ui", "@workspace/api", "@workspace/auth", "@workspace/database", "@workspace/utils"],
   images: {
     remotePatterns: [

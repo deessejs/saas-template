@@ -74,7 +74,70 @@ function originOf(value: string): string | undefined {
   }
 }
 
-export const serverSchema = z.object({
+/**
+ * Vercel exposes these system values at both build and runtime. Only derive a
+ * preview origin when the platform marker and Preview environment agree, and
+ * the deployment host is a plain Vercel-owned HTTPS hostname.
+ */
+export function vercelPreviewAppUrl(
+  env: Record<string, string | undefined>,
+): string | undefined {
+  if (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview") return undefined
+
+  if (env.NEXT_PUBLIC_APP_URL !== undefined) {
+    return isPublicHttpsUrl(env.NEXT_PUBLIC_APP_URL)
+      ? originOf(env.NEXT_PUBLIC_APP_URL)
+      : undefined
+  }
+
+  const host = env.VERCEL_URL
+  if (!host || host.trim() !== host || /[\s/@?#]/.test(host)) return undefined
+
+  try {
+    const url = new URL(`https://${host}`)
+    if (
+      !url.hostname.endsWith(".vercel.app") ||
+      url.hostname === "vercel.app" ||
+      url.port ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash ||
+      url.username ||
+      url.password ||
+      !isPublicHttpsUrl(url.origin)
+    ) {
+      return undefined
+    }
+    return url.origin
+  } catch {
+    return undefined
+  }
+}
+
+function withVercelPreviewDefaults(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input
+  const env = input as Record<string, unknown>
+  const origin = vercelPreviewAppUrl({
+    VERCEL: typeof env.VERCEL === "string" ? env.VERCEL : undefined,
+    VERCEL_ENV:
+      typeof env.VERCEL_ENV === "string" ? env.VERCEL_ENV : undefined,
+    VERCEL_URL: typeof env.VERCEL_URL === "string" ? env.VERCEL_URL : undefined,
+    NEXT_PUBLIC_APP_URL:
+      typeof env.NEXT_PUBLIC_APP_URL === "string"
+        ? env.NEXT_PUBLIC_APP_URL
+        : undefined,
+  })
+  if (!origin) return input
+
+  return {
+    ...env,
+    BETTER_AUTH_URL: env.BETTER_AUTH_URL ?? origin,
+    NEXT_PUBLIC_APP_URL: env.NEXT_PUBLIC_APP_URL ?? origin,
+    ALLOWED_ORIGINS: env.ALLOWED_ORIGINS ?? origin,
+  }
+}
+
+export const serverSchema = z.preprocess(withVercelPreviewDefaults, z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -226,13 +289,13 @@ export const serverSchema = z.object({
         path: ["RESEND_FROM_EMAIL"],
       })
     }
-  })
+  }))
 
 /**
  * Client-side env contract. Only NEXT_PUBLIC_* values, safe to bundle to the
  * browser. Values are inlined at build time by the bundler.
  */
-export const clientSchema = z.object({
+export const clientSchema = z.preprocess(withVercelPreviewDefaults, z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -257,7 +320,7 @@ export const clientSchema = z.object({
   NEXT_PUBLIC_APP_NAME: data.NEXT_PUBLIC_APP_NAME,
   NEXT_PUBLIC_APP_DESCRIPTION: data.NEXT_PUBLIC_APP_DESCRIPTION,
   NEXT_PUBLIC_APP_URL: data.NEXT_PUBLIC_APP_URL,
-}))
+})))
 
 export type ServerEnv = z.infer<typeof serverSchema>
 export type ClientEnv = z.infer<typeof clientSchema>

@@ -69,4 +69,62 @@ describe("production public URL configuration", () => {
       true,
     )
   })
+
+  it("derives only a trusted Vercel Preview origin when URLs are unset", () => {
+    const previewEnv = {
+      VERCEL: "1",
+      VERCEL_ENV: "preview",
+      VERCEL_URL: "saas-template-git-feature-deessejs.vercel.app",
+      NODE_ENV: "production",
+    }
+
+    expect(clientSchema.parse(previewEnv).NEXT_PUBLIC_APP_URL).toBe(
+      "https://saas-template-git-feature-deessejs.vercel.app",
+    )
+    const parsedServer = serverSchema.safeParse({
+      ...productionEnv,
+      BETTER_AUTH_URL: undefined,
+      NEXT_PUBLIC_APP_URL: undefined,
+      ALLOWED_ORIGINS: undefined,
+      ...previewEnv,
+    })
+    expect(parsedServer.success).toBe(true)
+    if (parsedServer.success) {
+      expect(parsedServer.data.BETTER_AUTH_URL).toBe(
+        "https://saas-template-git-feature-deessejs.vercel.app",
+      )
+      expect(parsedServer.data.ALLOWED_ORIGINS).toContain(
+        "https://saas-template-git-feature-deessejs.vercel.app",
+      )
+    }
+  })
+
+  it("uses an explicit validated app origin for Vercel Preview", () => {
+    expect(
+      clientSchema.parse({
+        VERCEL: "1",
+        VERCEL_ENV: "preview",
+        NEXT_PUBLIC_APP_URL: "https://preview.customer.example",
+        NODE_ENV: "production",
+      }).NEXT_PUBLIC_APP_URL,
+    ).toBe("https://preview.customer.example")
+  })
+
+  it("does not trust preview-shaped values outside Vercel or non-preview hosts", () => {
+    expect(
+      clientSchema.safeParse({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        VERCEL_URL: "untrusted.example.test",
+      }).success,
+    ).toBe(false)
+    expect(
+      clientSchema.safeParse({
+        NODE_ENV: "production",
+        VERCEL: "1",
+        VERCEL_ENV: "production",
+        VERCEL_URL: "saas-template.vercel.app",
+      }).success,
+    ).toBe(false)
+  })
 })
