@@ -18,7 +18,7 @@ pnpm install
 pnpm --filter @workspace/docs dev
 ```
 
-The dev server runs on `http://localhost:3000` by default. If another app is already using that port, Next.js will pick the next free one automatically.
+The dev server runs on `http://localhost:3002` from the monorepo's `pnpm dev` command.
 
 ## Scripts
 

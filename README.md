@@ -48,7 +48,7 @@
 | **Database** | `packages/database` ( Drizzle ORM, Postgres, in-memory test runner (pg-mem) | Single source of truth for schema; tests run without a DB. |
 | **UI** | `packages/ui` ( shadcn/ui + Tailwind v4, centralized design tokens | One component library, every app reuses it. |
 | **Tooling** | pnpm 11 workspaces, Turbo v2, strict catalogs, shared ESLint + TS configs | Shared tooling and commands for the monorepo. |
-| **Single-tenant** | No organization plugin, no org schema, no org client | One user = one workspace. Multi-tenant is opt-in. |
+| **Single-tenant** | No organization plugin, no org schema, no org client | Accounts are standalone; organization membership and tenant isolation are not included. |
 
 ## Why this template
 
