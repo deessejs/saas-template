@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
 import { Button } from "@workspace/ui/components/button"
@@ -58,9 +59,9 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 				/>
 				<p className="text-xs text-muted-foreground">
 					Email changes require verification.{" "}
-					<a href="/settings/account/email" className="text-primary hover:underline">
+					<Link href="/settings/account/email" className="text-primary hover:underline">
 						Change email
-					</a>
+					</Link>
 				</p>
 			</div>
 

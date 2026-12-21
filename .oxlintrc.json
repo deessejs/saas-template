@@ -210,6 +210,12 @@
         "nextjs/no-typos": "warn",
         "nextjs/no-unwanted-polyfillio": "warn"
       }
+    },
+    {
+      "files": ["apps/app/**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+      "rules": {
+        "react/no-children-prop": "off"
+      }
     }
   ]
 }
