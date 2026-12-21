@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
+import { orpc } from "@/lib/orpc"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 
@@ -12,13 +13,33 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
-	const { data: session, isPending } = authClient.useSession()
-	const currentName = session?.user.name ?? name
-	const currentEmail = session?.user.email ?? email
+	const [currentName, setCurrentName] = useState(name)
+	const [currentEmail, setCurrentEmail] = useState(email)
+	const [isPending, setIsPending] = useState(true)
+	const [loadFailed, setLoadFailed] = useState(false)
 	const [editedName, setEditedName] = useState<string | undefined>()
 	const displayName = editedName ?? currentName
 	const [submitting, setSubmitting] = useState(false)
 	const [saved, setSaved] = useState(false)
+	useEffect(() => {
+		let active = true
+		void orpc.user
+			.current()
+			.then((currentUser) => {
+				if (!active) return
+				setCurrentName(currentUser.name)
+				setCurrentEmail(currentUser.email)
+			})
+			.catch(() => {
+				if (active) setLoadFailed(true)
+			})
+			.finally(() => {
+				if (active) setIsPending(false)
+			})
+		return () => {
+			active = false
+		}
+	}, [])
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault()
@@ -36,6 +57,7 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 		}
 
 		setEditedName(displayName.trim())
+		setCurrentName(displayName.trim())
 		setSaved(true)
 		setTimeout(() => setSaved(false), 3000)
 	}
@@ -52,6 +74,12 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 					autoComplete="name"
 				/>
 			</div>
+
+			{loadFailed && (
+				<p role="alert" className="text-sm text-destructive">
+					Could not load your profile. Refresh the page and try again.
+				</p>
+			)}
 
 			<div className="flex flex-col gap-2">
 				<label className="text-sm font-medium">Email</label>
@@ -78,7 +106,12 @@ export function ProfileForm({ name = "", email = "" }: ProfileFormProps) {
 			<div className="flex justify-end">
 				<Button
 					type="submit"
-					disabled={isPending || submitting || displayName.trim() === currentName.trim()}
+					disabled={
+						loadFailed ||
+						isPending ||
+						submitting ||
+						displayName.trim() === currentName.trim()
+					}
 				>
 					{submitting ? "Saving…" : saved ? "Saved" : "Save changes"}
 				</Button>

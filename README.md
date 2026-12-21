@@ -45,8 +45,8 @@
 | **Apps** | `apps/web` (marketing), `apps/app` (authenticated product), `apps/docs` (Fumadocs) | Three deployable surfaces, each with its own purpose. |
 | **Auth** | `packages/auth` (Better Auth + Drizzle adapter, email verification, password reset) | Persistent email/password accounts, protected by `apps/app/proxy.ts`. |
 | **API** | `packages/api` (Hono + oRPC, authenticated current-profile route) | Typed API boundary with the current account scoped to its session. |
-| **Database** | `packages/database` ( Drizzle ORM, Postgres, in-memory test runner (pg-mem) | Single source of truth for schema; tests run without a DB. |
-| **UI** | `packages/ui` ( shadcn/ui + Tailwind v4, centralized design tokens | One component library, every app reuses it. |
+| **Database** | `packages/database` (Drizzle ORM + PostgreSQL) | Shared schema and database access for the apps and packages. |
+| **UI** | `packages/ui` (shadcn/ui + Tailwind v4) | Shared components and design tokens. |
 | **Tooling** | pnpm 11 workspaces, Turbo v2, strict catalogs, shared ESLint + TS configs | Shared tooling and commands for the monorepo. |
 | **Single-tenant** | No organization plugin, no org schema, no org client | Accounts are standalone; organization membership and tenant isolation are not included. |
 

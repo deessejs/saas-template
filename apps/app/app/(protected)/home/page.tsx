@@ -1,7 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { authClient } from "@/lib/auth-client"
+import { useEffect, useState } from "react"
+import type { User } from "better-auth"
+import { orpc } from "@/lib/orpc"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -12,8 +14,26 @@ import {
 } from "@workspace/ui/components/card"
 
 export default function HomePage() {
-  const { data: session, isPending } = authClient.useSession()
-  const user = session?.user
+  const [user, setUser] = useState<User | null>(null)
+  const [isPending, setIsPending] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    void orpc.user
+      .current()
+      .then((currentUser) => {
+        if (active) setUser(currentUser)
+      })
+      .catch(() => {
+        if (active) setUser(null)
+      })
+      .finally(() => {
+        if (active) setIsPending(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
