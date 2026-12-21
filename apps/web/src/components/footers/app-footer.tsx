@@ -1,10 +1,10 @@
-import Link from "next/link"
-import { APP_NAME } from "@workspace/ui/lib/config"
-import { CookiePreferencesButton } from "@workspace/cookies"
+import Link from "next/link";
+import { APP_NAME } from "@workspace/ui/lib/config";
+import { CookiePreferencesButton } from "@workspace/cookies";
+
+const year = new Date().getFullYear();
 
 export function AppFooter() {
-  const year = new Date().getFullYear()
-
   return (
     <footer className="border-t">
       <div className="mx-auto flex h-14 items-center justify-between px-4">
@@ -41,5 +41,5 @@ export function AppFooter() {
         </nav>
       </div>
     </footer>
-  )
+  );
 }

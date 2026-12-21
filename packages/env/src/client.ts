@@ -18,7 +18,6 @@ if (
   !parsed.success &&
   typeof (globalThis as { window?: unknown }).window === "undefined"
 ) {
-  // eslint-disable-next-line no-console
   console.warn(
     "[env] Client env validation warnings (using defaults):",
     parsed.error.issues,

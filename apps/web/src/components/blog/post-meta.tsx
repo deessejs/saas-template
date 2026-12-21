@@ -1,13 +1,13 @@
-import Link from "next/link"
-import { Calendar, Clock } from "lucide-react"
-import { Separator } from "@workspace/ui/components/separator"
-import type { Post } from "@/lib/blog/types"
-import { TagList } from "./tag-list"
+import Link from "next/link";
+import { Calendar, Clock } from "lucide-react";
+import { Separator } from "@workspace/ui/components/separator";
+import type { Post } from "@/lib/blog/types";
+import { TagList } from "./tag-list";
 
 function formatAuthorNames(authors: Post["authors"]): React.ReactNode {
-  if (authors.length === 0) return null
+  if (authors.length === 0) return null;
   if (authors.length === 1) {
-    const first = authors[0]!
+    const first = authors[0]!;
     return (
       <Link
         href={`/blog/author/${encodeURIComponent(first.handle)}`}
@@ -15,11 +15,11 @@ function formatAuthorNames(authors: Post["authors"]): React.ReactNode {
       >
         {first.name}
       </Link>
-    )
+    );
   }
   if (authors.length === 2) {
-    const a0 = authors[0]!
-    const a1 = authors[1]!
+    const a0 = authors[0]!;
+    const a1 = authors[1]!;
     return (
       <>
         <Link
@@ -36,7 +36,7 @@ function formatAuthorNames(authors: Post["authors"]): React.ReactNode {
           {a1.name}
         </Link>
       </>
-    )
+    );
   }
   return (
     <>
@@ -59,7 +59,7 @@ function formatAuthorNames(authors: Post["authors"]): React.ReactNode {
         {authors[authors.length - 1]!.name}
       </Link>
     </>
-  )
+  );
 }
 
 export function PostMeta({ post }: { post: Post }) {
@@ -67,7 +67,7 @@ export function PostMeta({ post }: { post: Post }) {
     ? post.authors
     : post.author
       ? [post.author]
-      : []
+      : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -98,5 +98,5 @@ export function PostMeta({ post }: { post: Post }) {
         </div>
       ) : null}
     </div>
-  )
+  );
 }

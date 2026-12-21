@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useState, useMemo, useEffect, useRef } from "react"
-import { useRouter } from "next/navigation"
-import { Search, X } from "lucide-react"
-import Fuse from "fuse.js"
-import { searchData } from "@/lib/blog/search"
-import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
+import Fuse from "fuse.js";
+import { searchData } from "@/lib/blog/search";
+import { cn } from "@workspace/ui/lib/utils";
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
 
 export function SearchDialog() {
-  const [query, setQuery] = useState("")
-  const [isOpen, setIsOpen] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(-1)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const router = useRouter()
+  const [query, setQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   const fuse = useMemo(
     () =>
@@ -27,56 +27,56 @@ export function SearchDialog() {
         includeScore: true,
         minMatchCharLength: 2,
       }),
-    []
-  )
+    [],
+  );
 
   const results = useMemo(() => {
-    if (!query.trim()) return []
-    return fuse.search(query).slice(0, 8)
-  }, [query, fuse])
+    if (!query.trim()) return [];
+    return fuse.search(query).slice(0, 8);
+  }, [query, fuse]);
 
   useEffect(() => {
     // Reset selection when results change (e.g., new search query)
     // This is intentional - we want to clear selection on new results
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSelectedIndex(-1)
-  }, [results])
+    // oxlint-disable-next-line react/set-state-in-effect
+    setSelectedIndex(-1);
+  }, [results]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault()
-        setIsOpen(true)
+        e.preventDefault();
+        setIsOpen(true);
       }
       if (e.key === "Escape") {
-        setIsOpen(false)
-        setQuery("")
+        setIsOpen(false);
+        setQuery("");
       }
-    }
-    document.addEventListener("keydown", handleKeyDown)
-    return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [])
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      inputRef.current?.focus()
+      inputRef.current?.focus();
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
-      e.preventDefault()
-      setSelectedIndex((i) => Math.min(i + 1, results.length - 1))
+      e.preventDefault();
+      setSelectedIndex((i) => Math.min(i + 1, results.length - 1));
     } else if (e.key === "ArrowUp") {
-      e.preventDefault()
-      setSelectedIndex((i) => Math.max(i - 1, -1))
+      e.preventDefault();
+      setSelectedIndex((i) => Math.max(i - 1, -1));
     } else if (e.key === "Enter" && selectedIndex >= 0) {
-      e.preventDefault()
-      router.push(results[selectedIndex]!.item.url)
-      setIsOpen(false)
-      setQuery("")
+      e.preventDefault();
+      router.push(results[selectedIndex]!.item.url);
+      setIsOpen(false);
+      setQuery("");
     }
-  }
+  };
 
   if (!isOpen) {
     return (
@@ -92,14 +92,17 @@ export function SearchDialog() {
           ⌘K
         </kbd>
       </Button>
-    )
+    );
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
       <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-        onClick={() => { setIsOpen(false); setQuery("") }}
+        onClick={() => {
+          setIsOpen(false);
+          setQuery("");
+        }}
       />
       <div className="relative z-10 w-full max-w-lg rounded-xl border border-border/40 bg-card shadow-xl">
         <div className="flex items-center gap-3 border-b border-border/40 px-4 py-3">
@@ -116,7 +119,10 @@ export function SearchDialog() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { setIsOpen(false); setQuery("") }}
+            onClick={() => {
+              setIsOpen(false);
+              setQuery("");
+            }}
             className="text-muted-foreground hover:text-foreground"
           >
             <X className="size-4" />
@@ -135,15 +141,13 @@ export function SearchDialog() {
                   <Button
                     variant="ghost"
                     onClick={() => {
-                      router.push(result.item.url)
-                      setIsOpen(false)
-                      setQuery("")
+                      router.push(result.item.url);
+                      setIsOpen(false);
+                      setQuery("");
                     }}
                     className={cn(
                       "flex w-full flex-col items-start gap-0.5 px-4 py-2 text-left",
-                      selectedIndex === i
-                        ? "bg-muted"
-                        : "hover:bg-muted/50",
+                      selectedIndex === i ? "bg-muted" : "hover:bg-muted/50",
                     )}
                   >
                     <span className="flex items-center gap-2">
@@ -157,7 +161,9 @@ export function SearchDialog() {
                       >
                         {result.item.type}
                       </span>
-                      <span className="text-sm font-medium">{result.item.title}</span>
+                      <span className="text-sm font-medium">
+                        {result.item.title}
+                      </span>
                     </span>
                     <span className="line-clamp-1 text-xs text-muted-foreground">
                       {result.item.description}
@@ -176,5 +182,5 @@ export function SearchDialog() {
         )}
       </div>
     </div>
-  )
+  );
 }

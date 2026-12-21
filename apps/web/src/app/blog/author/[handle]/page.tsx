@@ -1,39 +1,41 @@
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { allAuthors, allPosts } from "content-collections"
-import { PostCard } from "@/components/blog/post-card"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { allAuthors, allPosts } from "content-collections";
+import { PostCard } from "@/components/blog/post-card";
 
-type Params = { handle: string }
+type Params = { handle: string };
 
 export function generateStaticParams(): Array<Params> {
-  return allAuthors.map((author) => ({ handle: author.handle }))
+  return allAuthors.map((author) => ({ handle: author.handle }));
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<Params> },
-): Promise<Metadata> {
-  const { handle } = await params
-  const author = allAuthors.find((a) => a.handle === handle)
-  if (!author) return {}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { handle } = await params;
+  const author = allAuthors.find((a) => a.handle === handle);
+  if (!author) return {};
   return {
     title: `${author.name}`,
     description: author.bio ?? `Articles by ${author.name}.`,
-  }
+  };
 }
 
 export default async function AuthorPage({
   params,
 }: {
-  params: Promise<Params>
+  params: Promise<Params>;
 }) {
-  const { handle } = await params
-  const author = allAuthors.find((a) => a.handle === handle)
-  if (!author) notFound()
+  const { handle } = await params;
+  const author = allAuthors.find((a) => a.handle === handle);
+  if (!author) notFound();
 
   const posts = allPosts
     .filter((p) => p.authors.some((a) => a.handle === handle))
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   const initials = author.name
     .split(" ")
@@ -41,7 +43,7 @@ export default async function AuthorPage({
     .filter(Boolean)
     .slice(0, 2)
     .join("")
-    .toUpperCase()
+    .toUpperCase();
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -84,5 +86,5 @@ export default async function AuthorPage({
         </div>
       )}
     </section>
-  )
+  );
 }

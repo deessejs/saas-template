@@ -28,6 +28,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo lint --force
+      - run: pnpm format:check
 
   typecheck:
     name: Type Check

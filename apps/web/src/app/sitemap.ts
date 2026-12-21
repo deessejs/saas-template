@@ -1,6 +1,6 @@
-import type { MetadataRoute } from "next"
-import { APP_URL } from "@workspace/ui/lib/config"
-import { allPosts, allReleases, allAuthors } from "content-collections"
+import type { MetadataRoute } from "next";
+import { APP_URL } from "@workspace/ui/lib/config";
+import { allPosts, allReleases, allAuthors } from "content-collections";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -52,38 +52,40 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.3,
     },
-  ]
+  ];
 
   const blogPosts: MetadataRoute.Sitemap = allPosts.map((post) => ({
     url: `${APP_URL}${post.url}`,
     lastModified: post.updated ?? post.date,
     changeFrequency: "monthly" as const,
     priority: post.tags.length > 0 ? 0.7 : 0.6,
-  }))
+  }));
 
-  const changelogEntries: MetadataRoute.Sitemap = allReleases.map((release) => ({
-    url: `${APP_URL}${release.url}`,
-    lastModified: release.date,
-    changeFrequency: "monthly" as const,
-    priority: 0.6,
-  }))
+  const changelogEntries: MetadataRoute.Sitemap = allReleases.map(
+    (release) => ({
+      url: `${APP_URL}${release.url}`,
+      lastModified: release.date,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }),
+  );
 
   const authorPages: MetadataRoute.Sitemap = allAuthors.map((author) => ({
     url: `${APP_URL}/blog/author/${encodeURIComponent(author.handle)}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.4,
-  }))
+  }));
 
   // Collect all unique tags from posts
   const tagPages: MetadataRoute.Sitemap = Array.from(
-    new Set(allPosts.flatMap((p) => p.tags))
+    new Set(allPosts.flatMap((p) => p.tags)),
   ).map((tag) => ({
     url: `${APP_URL}/blog/tag/${encodeURIComponent(tag)}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.4,
-  }))
+  }));
 
   return [
     ...staticPages,
@@ -91,5 +93,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...changelogEntries,
     ...authorPages,
     ...tagPages,
-  ]
+  ];
 }

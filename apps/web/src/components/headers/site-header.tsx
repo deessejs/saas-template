@@ -1,16 +1,20 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Menu } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
-import { Sheet, SheetContent, SheetTrigger } from "@workspace/ui/components/sheet"
-import { APP_NAME } from "@workspace/ui/lib/config"
+import Link from "next/link";
+import { Menu } from "lucide-react";
+import { Button } from "@workspace/ui/components/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@workspace/ui/components/sheet";
+import { APP_NAME } from "@workspace/ui/lib/config";
 
 const NAV_LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/changelog", label: "Changelog" },
   { href: "/docs", label: "Docs" },
-]
+];
 
 function NavLink({ href, label }: { href: string; label: string }) {
   return (
@@ -20,7 +24,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
     >
       {label}
     </Link>
-  )
+  );
 }
 
 function DesktopNav() {
@@ -30,14 +34,19 @@ function DesktopNav() {
         <NavLink key={link.href} {...link} />
       ))}
     </nav>
-  )
+  );
 }
 
 function MobileNav() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open navigation menu" className="sm:hidden">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Open navigation menu"
+          className="sm:hidden"
+        >
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
@@ -68,7 +77,7 @@ function MobileNav() {
         </div>
       </SheetContent>
     </Sheet>
-  )
+  );
 }
 
 export function SiteHeader() {
@@ -93,5 +102,5 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
-  )
+  );
 }

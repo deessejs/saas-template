@@ -1,4 +1,4 @@
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Skeleton } from "@workspace/ui/components/skeleton";
 
 export default function BlogLoading() {
   return (
@@ -32,7 +32,10 @@ export default function BlogLoading() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-xl border border-border/40">
+          <div
+            key={i}
+            className="overflow-hidden rounded-xl border border-border/40"
+          >
             <Skeleton className="aspect-video w-full" />
             <div className="p-6 space-y-3">
               <div className="flex gap-2">
@@ -47,5 +50,5 @@ export default function BlogLoading() {
         ))}
       </div>
     </section>
-  )
+  );
 }

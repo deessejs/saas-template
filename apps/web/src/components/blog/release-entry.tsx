@@ -1,18 +1,26 @@
-import Link from "next/link"
-import { Calendar } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import type { Release, ReleaseCategory } from "@/lib/blog/types"
-import { RELEASE_CATEGORY_LABELS } from "@/lib/blog/types"
+import Link from "next/link";
+import { Calendar } from "lucide-react";
+import { Badge } from "@workspace/ui/components/badge";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import type { Release, ReleaseCategory } from "@/lib/blog/types";
+import { RELEASE_CATEGORY_LABELS } from "@/lib/blog/types";
 
-const CATEGORY_VARIANT: Record<ReleaseCategory, "default" | "secondary" | "outline"> = {
+const CATEGORY_VARIANT: Record<
+  ReleaseCategory,
+  "default" | "secondary" | "outline"
+> = {
   added: "default",
   changed: "secondary",
   fixed: "secondary",
   deprecated: "outline",
   removed: "outline",
   security: "default",
-}
+};
 
 export function ReleaseEntry({ release }: { release: Release }) {
   return (
@@ -51,5 +59,5 @@ export function ReleaseEntry({ release }: { release: Release }) {
         </div>
       </div>
     </Card>
-  )
+  );
 }

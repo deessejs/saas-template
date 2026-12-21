@@ -1,11 +1,11 @@
-import { allPosts, allReleases } from "content-collections"
+import { allPosts, allReleases } from "content-collections";
 
 export type SearchItem = {
-  title: string
-  description: string
-  url: string
-  type: "post" | "release"
-}
+  title: string;
+  description: string;
+  url: string;
+  type: "post" | "release";
+};
 
 export const searchData: SearchItem[] = [
   ...allPosts.map((post) => ({
@@ -20,4 +20,4 @@ export const searchData: SearchItem[] = [
     url: release.url,
     type: "release" as const,
   })),
-]
+];

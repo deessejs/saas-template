@@ -1,11 +1,11 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import { ArrowRight, Sparkles } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
-import { ReleaseGroupView } from "@/components/blog/release-group"
-import { SearchDialog } from "@/components/blog/search-dialog"
-import { getAllReleases } from "@/lib/blog/releases"
-import { groupReleasesByMinor } from "@/lib/blog/types"
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { Button } from "@workspace/ui/components/button";
+import { ReleaseGroupView } from "@/components/blog/release-group";
+import { SearchDialog } from "@/components/blog/search-dialog";
+import { getAllReleases } from "@/lib/blog/releases";
+import { groupReleasesByMinor } from "@/lib/blog/types";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -16,12 +16,12 @@ export const metadata: Metadata = {
       "application/rss+xml": "/changelog/feed.xml",
     },
   },
-}
+};
 
 export default function ChangelogPage() {
-  const releases = getAllReleases()
-  const groups = groupReleasesByMinor(releases)
-  const latest = releases[0]
+  const releases = getAllReleases();
+  const groups = groupReleasesByMinor(releases);
+  const latest = releases[0];
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -32,12 +32,12 @@ export default function ChangelogPage() {
           </h1>
           <p className="mt-2 text-pretty text-lg text-muted-foreground">
             Public release notes. Subscribe via{" "}
-            <a
+            <Link
               href="/changelog/feed.xml"
               className="underline underline-offset-4 hover:text-foreground"
             >
               RSS
-            </a>
+            </Link>
             .
           </p>
         </div>
@@ -82,9 +82,7 @@ export default function ChangelogPage() {
       ) : null}
 
       {releases.length === 0 ? (
-        <p className="text-muted-foreground">
-          No releases yet.
-        </p>
+        <p className="text-muted-foreground">No releases yet.</p>
       ) : (
         <div>
           {groups.map((group, i) => (
@@ -97,5 +95,5 @@ export default function ChangelogPage() {
         </div>
       )}
     </section>
-  )
+  );
 }

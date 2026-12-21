@@ -1,13 +1,22 @@
-import Image from "next/image"
-import Link from "next/link"
-import { Calendar, Clock } from "lucide-react"
-import { Card, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import type { Post } from "@/lib/blog/types"
-import { TagList } from "./tag-list"
+import Image from "next/image";
+import Link from "next/link";
+import { Calendar, Clock } from "lucide-react";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import type { Post } from "@/lib/blog/types";
+import { TagList } from "./tag-list";
 
 export function PostCard({ post }: { post: Post }) {
-  const hasCover = Boolean(post.cover)
-  const authors = post.authors?.length ? post.authors : post.author ? [post.author] : []
+  const hasCover = Boolean(post.cover);
+  const authors = post.authors?.length
+    ? post.authors
+    : post.author
+      ? [post.author]
+      : [];
 
   return (
     <Card className="group h-full overflow-hidden transition-colors hover:border-foreground/30 hover:bg-muted/30">
@@ -90,5 +99,5 @@ export function PostCard({ post }: { post: Post }) {
         </div>
       </div>
     </Card>
-  )
+  );
 }

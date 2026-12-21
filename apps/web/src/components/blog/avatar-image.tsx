@@ -1,14 +1,14 @@
-import Image from "next/image"
-import { cn } from "@workspace/ui/lib/utils"
+import Image from "next/image";
+import { cn } from "@workspace/ui/lib/utils";
 
 interface AvatarNextImageProps {
-  className?: string
-  src?: string
-  alt?: string
+  className?: string;
+  src?: string;
+  alt?: string;
 }
 
 export function AvatarNextImage({ className, src, alt }: AvatarNextImageProps) {
-  if (!src) return null
+  if (!src) return null;
   return (
     <Image
       src={src}
@@ -17,5 +17,5 @@ export function AvatarNextImage({ className, src, alt }: AvatarNextImageProps) {
       className={cn("object-cover", className)}
       sizes="(max-width: 640px) 24px, 32px"
     />
-  )
+  );
 }

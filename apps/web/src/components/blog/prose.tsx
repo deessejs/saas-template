@@ -1,6 +1,10 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps } from "react";
 
-export function Prose({ children, className, ...rest }: ComponentProps<"article">) {
+export function Prose({
+  children,
+  className,
+  ...rest
+}: ComponentProps<"article">) {
   return (
     <article
       className={[
@@ -29,5 +33,5 @@ export function Prose({ children, className, ...rest }: ComponentProps<"article"
     >
       {children}
     </article>
-  )
+  );
 }

@@ -2,7 +2,7 @@
 // Values come from `@workspace/env/client` so the contract is single-sourced
 // and the bundler can inline NEXT_PUBLIC_* at build time.
 
-import { clientEnv } from "@workspace/env/client"
+import { clientEnv } from "@workspace/env/client";
 
 export const APP_CONFIG = {
   name: clientEnv.NEXT_PUBLIC_APP_NAME,
@@ -14,10 +14,10 @@ export const APP_CONFIG = {
     signup: "/signup",
     settings: "/settings",
   },
-} as const
+} as const;
 
 // Convenience exports
-export const APP_NAME = APP_CONFIG.name
-export const APP_URL = APP_CONFIG.url
+export const APP_NAME = APP_CONFIG.name;
+export const APP_URL = APP_CONFIG.url;
 
-export type AppConfig = typeof APP_CONFIG
+export type AppConfig = typeof APP_CONFIG;

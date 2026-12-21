@@ -1,36 +1,38 @@
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import Image from "next/image"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Separator } from "@workspace/ui/components/separator"
-import { WEB_URL } from "@/lib/urls"
-import { AuthorBio } from "@/components/blog/author-bio"
-import { PostCard } from "@/components/blog/post-card"
-import { PostMeta } from "@/components/blog/post-meta"
-import { Prose } from "@/components/blog/prose"
-import { TableOfContents } from "@/components/blog/table-of-contents"
-import { MdxRenderer } from "@/components/blog/mdx-renderer"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Separator } from "@workspace/ui/components/separator";
+import { WEB_URL } from "@/lib/urls";
+import { AuthorBio } from "@/components/blog/author-bio";
+import { PostCard } from "@/components/blog/post-card";
+import { PostMeta } from "@/components/blog/post-meta";
+import { Prose } from "@/components/blog/prose";
+import { TableOfContents } from "@/components/blog/table-of-contents";
+import { MdxRenderer } from "@/components/blog/mdx-renderer";
 import {
   getAdjacentPosts,
   getPostBySlug,
   getRelatedPosts,
-} from "@/lib/blog/posts"
-import { allPosts } from "content-collections"
-import type { Post } from "@/lib/blog/types"
+} from "@/lib/blog/posts";
+import { allPosts } from "content-collections";
+import type { Post } from "@/lib/blog/types";
 
-type Params = { slug: string }
+type Params = { slug: string };
 
 export function generateStaticParams(): Array<Params> {
-  return allPosts.map((post) => ({ slug: post.slug }))
+  return allPosts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<Params> },
-): Promise<Metadata> {
-  const { slug } = await params
-  const post = getPostBySlug(slug)
-  if (!post) return {}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) return {};
   return {
     title: `${post.title} — Blog`,
     description: post.description,
@@ -46,18 +48,20 @@ export async function generateMetadata(
       tags: post.tags,
       url: post.url,
     },
-  }
+  };
 }
 
-export default async function PostPage(
-  { params }: { params: Promise<Params> },
-) {
-  const { slug } = await params
-  const post = getPostBySlug(slug)
-  if (!post) notFound()
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) notFound();
 
-  const related = getRelatedPosts(slug, 3)
-  const { prev, next } = getAdjacentPosts(slug)
+  const related = getRelatedPosts(slug, 3);
+  const { prev, next } = getAdjacentPosts(slug);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
@@ -132,7 +136,10 @@ export default async function PostPage(
       {(prev || next) && (
         <>
           <Separator className="my-12" />
-          <nav className="grid gap-4 sm:grid-cols-2" aria-label="Post navigation">
+          <nav
+            className="grid gap-4 sm:grid-cols-2"
+            aria-label="Post navigation"
+          >
             {prev ? (
               <Link
                 href={prev.url}
@@ -182,5 +189,5 @@ export default async function PostPage(
         </section>
       )}
     </article>
-  )
+  );
 }
