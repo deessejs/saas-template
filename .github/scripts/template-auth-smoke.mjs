@@ -120,8 +120,15 @@ await post("request-password-reset", {
   redirectTo: `${baseURL}/reset-password`,
 })
 const resetLink = await waitForEmailLink("Reset your password")
-const resetToken = new URL(resetLink).searchParams.get("token")
-assert.ok(resetToken, "Password-reset email should contain its token")
+const resetURL = new URL(resetLink)
+const resetToken =
+  resetURL.searchParams.get("token") ??
+  new URLSearchParams(resetURL.hash.slice(1)).get("token") ??
+  resetURL.pathname.match(/\/reset-password\/([^/]+)$/)?.[1]
+assert.ok(
+  resetToken,
+  `Password-reset email URL has no token (path: ${resetURL.pathname}; query keys: ${[...resetURL.searchParams.keys()].join(",")})`,
+)
 await post("reset-password", {
   newPassword: updatedPassword,
   token: resetToken,
