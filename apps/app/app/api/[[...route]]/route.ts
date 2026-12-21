@@ -1,5 +1,15 @@
 import { handle } from "hono/vercel"
+import { after } from "next/server"
 import { api } from "@workspace/api"
+import { configureAuthBackgroundTasks } from "@workspace/auth"
+
+// Better Auth's portable backgroundTasks hook receives email promises while
+// this request is active. Next's after() registers them with the runtime's
+// serverless waitUntil lifecycle so verification/reset delivery survives the
+// response without delaying auth replies.
+configureAuthBackgroundTasks((task) => {
+  after(() => task)
+})
 
 // Without this, Next.js attempts build-time page-data collection which fails
 // because the route module imports @workspace/database → reads DATABASE_URL

@@ -5,14 +5,23 @@ import { clientSchema, type ClientEnv } from "./schema.js"
  * inlines them at build time. No runtime guard needed (browser is the only
  * runtime that imports this).
  *
- * Validation is soft: if values are missing, we fall back to the schema
- * defaults so the client still renders. A warn is emitted once at module load.
+ * Development may fall back to schema defaults. Invalid production client
+ * URLs fail the build so a bundle cannot silently point to localhost.
  */
 const parsed = clientSchema.safeParse({
+  NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
   NEXT_PUBLIC_APP_DESCRIPTION: process.env.NEXT_PUBLIC_APP_DESCRIPTION,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 })
+
+if (!parsed.success && process.env.NODE_ENV === "production") {
+  throw new Error(
+    `[env] Invalid production client environment: ${parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ")}`,
+  )
+}
 
 if (
   !parsed.success &&

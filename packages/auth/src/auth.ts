@@ -5,6 +5,7 @@ import { db } from "@workspace/database"
 import * as schema from "@workspace/database"
 import { serverEnv } from "@workspace/env/server"
 import { sendAuthEmail, templates } from "@workspace/email"
+import { runAuthBackgroundTask } from "./background-tasks.js"
 
 /**
  * Log a transactional email failure. Hook your observability vendor here
@@ -12,10 +13,10 @@ import { sendAuthEmail, templates } from "@workspace/email"
  * structured log shipping, etc.). Kept as a thin local function so the auth
  * config stays pure and the observability layer is swappable.
  */
-function logEmailFailure(flow: string, userId: string, error: string): void {
+function logEmailFailure(flow: string): void {
 	console.error(
 		`[auth] ${flow} email failed`,
-		JSON.stringify({ userId, flow, error }),
+		JSON.stringify({ flow }),
 	)
 }
 
@@ -37,40 +38,33 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    // Fire-and-forget for response latency (per Better Auth's timing-attack
-    // guidance), but inspect the result asynchronously so failures are
-    // observable. Do not surface to the user — forgot-password must keep
-    // its "always succeed" anti-enumeration UX.
-    sendResetPassword: async ({ user, url }) => {
-      void sendAuthEmail({
+    // Better Auth hands this promise to advanced.backgroundTasks.handler,
+    // keeping the response non-blocking while the host retains delivery.
+    // Do not surface failures — forgot-password keeps its anti-enumeration UX.
+    sendResetPassword: ({ user, url }) =>
+      sendAuthEmail({
         to: user.email,
         subject: "Reset your password",
         react: templates.ResetPassword({ url, userEmail: user.email }),
         tags: [{ name: "flow", value: "reset-password" }],
       }).then((result) => {
-        if (!result.ok) logEmailFailure("reset-password", user.id, result.error)
+        if (!result.ok) logEmailFailure("reset-password")
       })
-    },
   },
 
   emailVerification: {
     sendOnSignUp: true,
     sendOnSignIn: true,
-    // Same pattern as sendResetPassword: fire-and-forget for latency, observe
-    // the result asynchronously. Unlike forgot-password, this flow happens
-    // post-authentication — failing here may warrant a user-visible toast
-    // in the calling page (e.g. settings/email-form.tsx), but the auth
-    // callback itself must not throw to keep Better Auth's contract.
-    sendVerificationEmail: async ({ user, url }) => {
-      void sendAuthEmail({
+    // Keep signup responses non-blocking and let the host retain delivery.
+    sendVerificationEmail: ({ user, url }) =>
+      sendAuthEmail({
         to: user.email,
         subject: "Verify your email",
         react: templates.VerifyEmail({ url, userEmail: user.email }),
         tags: [{ name: "flow", value: "verify-email" }],
       }).then((result) => {
-        if (!result.ok) logEmailFailure("verify-email", user.id, result.error)
+        if (!result.ok) logEmailFailure("verify-email")
       })
-    },
   },
 
   session: {
@@ -79,6 +73,7 @@ export const auth = betterAuth({
   },
 
   advanced: {
+    backgroundTasks: { handler: runAuthBackgroundTask },
     useSecureCookies: process.env.NODE_ENV === "production",
   },
 
@@ -92,3 +87,4 @@ export const auth = betterAuth({
 // Type exports for consumers
 export type AuthInstance = typeof auth
 export type { Session, User } from "better-auth"
+export { configureAuthBackgroundTasks } from "./background-tasks.js"

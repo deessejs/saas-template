@@ -117,21 +117,23 @@ void sendAuthEmail({
 
 ## Fire-and-Forget Pattern
 
-**Do not await** `sendAuthEmail` inside better-auth callbacks. The better-auth docs recommend fire-and-forget to prevent timing attacks:
+Do not block auth responses on email transport latency. Better Auth 1.6.23 provides `advanced.backgroundTasks.handler` for handing callback work to the host runtime:
 
 > "Avoid awaiting the email sending to prevent timing attacks. On serverless platforms, use `waitUntil` or similar."
 
 **Source:** [better-auth.com/docs/concepts/email](https://better-auth.com/docs/concepts/email) — timing attack guidance.
 
-In our Hono-based API, use `void`:
+The shared auth package returns its email promise to Better Auth's background task handler. The app route adapts that host-neutral hook to Next.js `after()`:
 
 ```ts
-// ✅ Correct
-void sendAuthEmail({ to: user.email, ... })
+advanced: { backgroundTasks: { handler: runAuthBackgroundTask } }
 
-// ❌ Wrong — blocks the response, potential timing leak
-await sendAuthEmail({ to: user.email, ... })
+configureAuthBackgroundTasks((task) => {
+  after(() => task)
+})
 ```
+
+Next.js `after()` registers work beyond the response with the serverless runtime's `waitUntil` lifecycle. Other hosts can install their own handler (for example Better Auth's documented `ctx.waitUntil` adapter on Cloudflare). Without a host adapter, the auth package retains its non-blocking fallback behavior, which does not guarantee completion after a serverless response.
 
 ---
 

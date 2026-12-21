@@ -15,7 +15,10 @@ import { z } from "zod"
  *   - AUTH_SECRET           Alias for BETTER_AUTH_SECRET (resolved at the
  *                           package boundary, so call sites only see the
  *                           resolved value)
- *   - BETTER_AUTH_URL       Defaults to http://localhost:3000
+ *   - BETTER_AUTH_URL       Defaults locally; production requires HTTPS and
+ *                           the same origin as NEXT_PUBLIC_APP_URL.
+ *   - NEXT_PUBLIC_APP_URL   Defaults locally; production requires a public
+ *                           HTTPS URL and inclusion in ALLOWED_ORIGINS.
  *   - ALLOWED_ORIGINS       CSV. Defaults to localhost dev origins.
  *
  * BETTER_AUTH_SECRET note: better-auth validates the secret internally.
@@ -28,6 +31,49 @@ const csv = z
   .string()
   .transform((s) => s.split(",").map((p) => p.trim()).filter(Boolean))
 
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "")
+  return (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host === "::1" ||
+    /^f[cd][0-9a-f]{2}:/i.test(host) ||
+    /^fe[89ab][0-9a-f]:/i.test(host) ||
+    host === "0.0.0.0" ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+    /^169\.254\./.test(host)
+  )
+}
+
+function isPublicHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (
+      url.protocol === "https:" &&
+      !isLocalHostname(url.hostname) &&
+      !url.username &&
+      !url.password &&
+      url.pathname === "/" &&
+      !url.search &&
+      !url.hash
+    )
+  } catch {
+    return false
+  }
+}
+
+function originOf(value: string): string | undefined {
+  try {
+    return new URL(value).origin
+  } catch {
+    return undefined
+  }
+}
+
 export const serverSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -35,6 +81,7 @@ export const serverSchema = z.object({
   DATABASE_URL: z.string().url().optional(),
   TEST_DATABASE_URL: z.string().url().optional(),
   BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   // Optional. In production, better-auth throws if unset.
   // In dev/test, better-auth uses a built-in default secret.
   // We only validate length when the value is present (prevents crash in test).
@@ -66,6 +113,73 @@ export const serverSchema = z.object({
   // empty Resend key) that looks fine in dev and breaks in prod.
   .superRefine((data, ctx) => {
     if (data.NODE_ENV !== "production") return
+
+    if (!isPublicHttpsUrl(data.BETTER_AUTH_URL)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "BETTER_AUTH_URL must be a non-local HTTPS URL in production",
+        path: ["BETTER_AUTH_URL"],
+      })
+    }
+
+    if (!isPublicHttpsUrl(data.NEXT_PUBLIC_APP_URL)) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "NEXT_PUBLIC_APP_URL must be a non-local HTTPS URL in production",
+        path: ["NEXT_PUBLIC_APP_URL"],
+      })
+    }
+
+    const authOrigin = originOf(data.BETTER_AUTH_URL)
+    const appOrigin = originOf(data.NEXT_PUBLIC_APP_URL)
+    if (authOrigin && appOrigin && authOrigin !== appOrigin) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "BETTER_AUTH_URL and NEXT_PUBLIC_APP_URL must use the same origin",
+        path: ["BETTER_AUTH_URL"],
+      })
+    }
+
+    const allowedOrigins = data.ALLOWED_ORIGINS.flatMap((origin) => {
+      try {
+        const url = new URL(origin)
+        if (
+          url.protocol !== "https:" ||
+          isLocalHostname(url.hostname) ||
+          url.username ||
+          url.password ||
+          url.pathname !== "/" ||
+          url.search ||
+          url.hash
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "Production ALLOWED_ORIGINS entries must be non-local HTTPS origins",
+            path: ["ALLOWED_ORIGINS"],
+          })
+          return []
+        }
+        return [url.origin]
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          message: "Production ALLOWED_ORIGINS entries must be valid URLs",
+          path: ["ALLOWED_ORIGINS"],
+        })
+        return []
+      }
+    })
+
+    if (appOrigin && !allowedOrigins.includes(appOrigin)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "ALLOWED_ORIGINS must include NEXT_PUBLIC_APP_URL",
+        path: ["ALLOWED_ORIGINS"],
+      })
+    }
 
     if (!data.DATABASE_URL) {
       ctx.addIssue({
@@ -119,13 +233,31 @@ export const serverSchema = z.object({
  * browser. Values are inlined at build time by the bundler.
  */
 export const clientSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
   NEXT_PUBLIC_APP_NAME: z.string().min(1).default("SaaS Template"),
   NEXT_PUBLIC_APP_DESCRIPTION: z
     .string()
     .min(1)
     .default("SaaS application built with Next.js and shared UI components"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
-})
+}).superRefine((data, ctx) => {
+  if (
+    data.NODE_ENV === "production" &&
+    !isPublicHttpsUrl(data.NEXT_PUBLIC_APP_URL)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "NEXT_PUBLIC_APP_URL must be a non-local HTTPS URL in production",
+      path: ["NEXT_PUBLIC_APP_URL"],
+    })
+  }
+}).transform((data) => ({
+  NEXT_PUBLIC_APP_NAME: data.NEXT_PUBLIC_APP_NAME,
+  NEXT_PUBLIC_APP_DESCRIPTION: data.NEXT_PUBLIC_APP_DESCRIPTION,
+  NEXT_PUBLIC_APP_URL: data.NEXT_PUBLIC_APP_URL,
+}))
 
 export type ServerEnv = z.infer<typeof serverSchema>
 export type ClientEnv = z.infer<typeof clientSchema>
