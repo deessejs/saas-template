@@ -150,6 +150,8 @@ jobs:
   template-smoke:
     name: Generated template smoke
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:16-alpine
@@ -197,6 +199,8 @@ jobs:
       - name: Generate the exact candidate through the official CLI
         env:
           TEMPLATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --import=./.github/scripts/github-api-auth.mjs
         run: |
           node "$RUNNER_TEMP/deessejs-cli/runtime/index.js" template init https://github.com/deessejs/saas-template --ref "$TEMPLATE_SHA" --dir "$RUNNER_TEMP/generated-saas" --no-install --json
 
