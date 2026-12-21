@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { authClient } from "./lib/auth-client"
 import type { Session, User } from "better-auth"
 
 const PROTECTED_PREFIXES = ["/home", "/settings"]
@@ -38,16 +37,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Use authClient.getSession() instead of auth.api.getSession()
-  // This makes an HTTP call to /api/auth/get-session instead of accessing
-  // serverEnv directly, which allows the build to work without env vars.
-  const { data: session } = await authClient.getSession({
-    fetchOptions: {
-      headers: {
-        cookie: request.headers.get("cookie") || "",
-      },
+  // Read through Better Auth's HTTP endpoint so proxy evaluation does not
+  // import the server auth/database configuration during the build.
+  const sessionResponse = await fetch(
+    new URL("/api/auth/get-session", request.url),
+    {
+      headers: { cookie: request.headers.get("cookie") || "" },
+      cache: "no-store",
     },
-  })
+  )
+  const session = sessionResponse.ok
+    ? ((await sessionResponse.json()) as
+        | { session?: Session | null; user?: User | null }
+        | null)
+    : null
 
   if (isProtected && !session?.session) {
     const loginUrl = new URL("/login", request.url)

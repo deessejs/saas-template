@@ -40,10 +40,14 @@ export function SessionsTable() {
 	// risking self-logout.
 	const loadSessions = useCallback(async () => {
 		setLoading(true)
-		const [{ data: sessionList }, { data: currentSession }] = await Promise.all([
+		const [sessionResult, currentSessionResponse] = await Promise.all([
 			authClient.listSessions(),
-			authClient.getSession(),
+			fetch("/api/auth/get-session", { cache: "no-store" }),
 		])
+		const sessionList = sessionResult.data
+		const currentSession = currentSessionResponse.ok
+			? await currentSessionResponse.json()
+			: null
 		setLoading(false)
 
 		if (!sessionList || !currentSession) {
