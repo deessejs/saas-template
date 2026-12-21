@@ -53,10 +53,21 @@ async function profileClient(cookie) {
   return createORPCClient(link)
 }
 
-await waitFor(async () => {
-  const response = await fetch(`${baseURL}/login`).catch(() => null)
-  return response?.ok
-}, "The generated product app did not start")
+let startupDetail = "The app did not accept a connection"
+try {
+  await waitFor(async () => {
+    const response = await fetch(`${baseURL}/login`).catch((error) => {
+      startupDetail = error.message
+      return null
+    })
+    if (!response) return false
+    startupDetail = `GET /login returned HTTP ${response.status}`
+    return response.ok
+  }, "The generated product app did not start")
+} catch (error) {
+  const log = await readFile(logPath, "utf8").catch(() => "No app log was written")
+  throw new Error(`${error.message}: ${startupDetail}\n${log.slice(-12_000)}`)
+}
 
 const unique = `${Date.now()}-${process.pid}`
 const email = `starter-smoke-${unique}@example.test`
