@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "exclude": ["node_modules", "dist", ".next", "temp"]
+  "exclude": ["node_modules", "dist", ".next"]
 }
