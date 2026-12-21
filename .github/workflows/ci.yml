@@ -146,3 +146,75 @@ jobs:
 
       - name: Run integration tests
         run: pnpm turbo test --filter=@workspace/auth --filter=@workspace/api
+
+  template-smoke:
+    name: Generated template smoke
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      BETTER_AUTH_SECRET: ci-template-smoke-secret-long-enough-for-auth-tests
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      MAIL_TRANSPORT: console
+      ALLOWED_ORIGINS: http://localhost:3000
+    steps:
+      - name: Checkout candidate source
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Prepare official CLI without package scripts
+        env:
+          NPM_CONFIG_IGNORE_SCRIPTS: "true"
+        run: |
+          cli_tmp="$RUNNER_TEMP/deessejs-cli"
+          mkdir -p "$cli_tmp/archive" "$cli_tmp/runtime"
+          npm pack @deessejs/cli@3.6.1 --ignore-scripts --pack-destination "$cli_tmp/archive" >/dev/null
+          tar -xzf "$cli_tmp/archive/deessejs-cli-3.6.1.tgz" -C "$cli_tmp/archive"
+          cp "$cli_tmp/archive/package/dist/index.js" "$cli_tmp/runtime/index.js"
+          node -e 'const p=require(process.argv[1]);require("node:fs").writeFileSync(process.argv[2],JSON.stringify({name:"isolated-deessejs-cli-runtime",version:p.version,type:"module",dependencies:p.dependencies},null,2))' "$cli_tmp/archive/package/package.json" "$cli_tmp/runtime/package.json"
+          npm install --prefix "$cli_tmp/runtime" --ignore-scripts --no-package-lock --no-audit --no-fund
+
+      - name: Generate the exact candidate through the official CLI
+        env:
+          TEMPLATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node "$RUNNER_TEMP/deessejs-cli/runtime/index.js" template init https://github.com/deessejs/saas-template --ref "$TEMPLATE_SHA" --dir "$RUNNER_TEMP/generated-saas" --no-install --json
+
+      - name: Install generated project and prepare dependencies
+        run: |
+          cd "$RUNNER_TEMP/generated-saas"
+          pnpm install --frozen-lockfile
+          pnpm turbo build --filter=app^...
+          pnpm db:push
+
+      - name: Exercise generated account flow against disposable Postgres
+        env:
+          SAAS_APP_LOG: ${{ runner.temp }}/generated-saas-app.log
+        run: |
+          project_dir="$RUNNER_TEMP/generated-saas"
+          cp .github/scripts/template-auth-smoke.mjs "$project_dir/apps/app/scripts-template-smoke.mjs"
+          cd "$project_dir"
+          pnpm --filter app dev > "$SAAS_APP_LOG" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          node "$project_dir/apps/app/scripts-template-smoke.mjs"

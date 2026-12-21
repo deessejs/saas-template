@@ -29,6 +29,7 @@
     ".codex/**",
     "AGENTS.md",
     "**/AGENTS.md",
+    ".github/scripts/**",
     ".github/ISSUE_TEMPLATE/**",
     ".github/CODEOWNERS",
     ".github/FUNDING.yml",
