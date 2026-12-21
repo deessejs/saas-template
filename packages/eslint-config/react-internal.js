@@ -26,7 +26,7 @@ const config = [
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
       // Discourage raw HTML controls in apps/* — prefer @workspace/ui shadcn components
-      // See: .claude/skills/use-shadcn/SKILL.md
+      // See: AGENTS.md
       "react/forbid-elements": [
         "warn",
         {
