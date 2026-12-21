@@ -22,13 +22,10 @@ function validateServerEnv(): Readonly<ServerEnv> {
 
   const parsed = serverSchema.safeParse(process.env)
   if (!parsed.success) {
-    // eslint-disable-next-line no-console
     console.error("\n[env] Invalid environment variables:")
     for (const issue of parsed.error.issues) {
-      // eslint-disable-next-line no-console
       console.error(`  - ${issue.path.join(".")}: ${issue.message}`)
     }
-    // eslint-disable-next-line no-console
     console.error(
       "\nCopy .env.example to .env at the repo root and fill in the values.\n",
     )

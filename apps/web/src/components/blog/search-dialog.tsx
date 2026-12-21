@@ -38,7 +38,7 @@ export function SearchDialog() {
   useEffect(() => {
     // Reset selection when results change (e.g., new search query)
     // This is intentional - we want to clear selection on new results
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setSelectedIndex(-1)
   }, [results])
 

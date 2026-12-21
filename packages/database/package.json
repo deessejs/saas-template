@@ -17,7 +17,7 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "lint": "eslint --max-warnings=0",
+    "lint": "oxlint --deny-warnings",
     "build": "tsc",
     "test": "vitest",
     "test:run": "vitest run",
@@ -36,11 +36,9 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "dotenv": "catalog:",
     "drizzle-kit": "catalog:",
-    "eslint": "catalog:",
     "pg-mem": "^3.0.0",
     "vitest": "catalog:"
   }

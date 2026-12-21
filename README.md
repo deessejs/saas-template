@@ -47,7 +47,7 @@
 | **API** | `packages/api` ( Hono + oRPC, end-to-end typed routes | Type-safe RPC without GraphQL. |
 | **Database** | `packages/database` ( Drizzle ORM, Postgres, in-memory test runner (pg-mem) | Single source of truth for schema; tests run without a DB. |
 | **UI** | `packages/ui` ( shadcn/ui + Tailwind v4, centralized design tokens | One component library, every app reuses it. |
-| **Tooling** | pnpm 11 workspaces, Turbo v2, strict catalogs, shared ESLint + TS configs | One command rebuilds, lints, types, tests the whole monorepo. |
+| **Tooling** | pnpm 11 workspaces, Turbo v2, strict catalogs, Oxlint + Oxfmt, shared TS config | One command rebuilds, lints, types, tests the whole monorepo. |
 | **Single-tenant** | No organization plugin, no org schema, no org client | One user = one workspace. Multi-tenant is opt-in. |
 
 ## Why this template
@@ -142,7 +142,7 @@ Copy `.env.example` to `.env.local` to start; defaults work for local Docker Pos
 │   ├── env/        # Zod-validated env (server + client)
 │   ├── cookies/    # Cookie consent UI
 │   ├── utils/      # General utilities
-│   ├── eslint-config/
+│   ├── lint + format config (`.oxlintrc.json`, `.oxfmtrc.json`)
 │   └── typescript-config/
 ├── pnpm-workspace.yaml  # catalogs (strict)
 ├── turbo.json           # pipelines
